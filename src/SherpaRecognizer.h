@@ -65,6 +65,20 @@ namespace VSC
         // per-result confidence in the transducer C API result struct).
         void SetSensitivity(float a_required) { _sensitivity.store(a_required); }
 
+        // sherpa endpoint rules, in seconds. Read by InitEngine when it builds the
+        // recognizer config, so a change takes effect on the next (re)start — same
+        // contract as the rest of the recognizer settings.
+        //   rule1: trailing silence that closes a segment even with nothing decoded.
+        //   rule2: trailing silence after speech — the "you stopped talking" rule,
+        //          and the one that decides how fast you are forced to speak.
+        //   rule3: hard cap on utterance length, a runaway guard.
+        void SetEndpointRules(float a_rule1, float a_rule2, float a_rule3)
+        {
+            _rule1.store(a_rule1);
+            _rule2.store(a_rule2);
+            _rule3.store(a_rule3);
+        }
+
         // Force-finalize (no-op here — sherpa's built-in endpoint handles this).
         void Finalize() {}
 
@@ -120,6 +134,10 @@ namespace VSC
         std::atomic<bool>    _started{ false };
         std::atomic<bool>    _stop{ false };
         std::atomic<float>   _sensitivity{ 0.0f };
+        // Defaults match the values these were hardcoded to before they became settings.
+        std::atomic<float>   _rule1{ 0.7f };
+        std::atomic<float>   _rule2{ 0.45f };
+        std::atomic<float>   _rule3{ 20.0f };
         // Replaces std::once_flag: a plain mutex+bool that is re-armable so Restart()
         // can issue a second Stop() after resetting the flag.
         std::mutex           _stopMutex;

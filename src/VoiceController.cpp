@@ -491,6 +491,22 @@ namespace VSC
         _sherpaMatchThreshold = std::strtof(
             ReadCfg("fSherpaMatchThreshold", "SherpaMatchThreshold", "0.62").c_str(), nullptr);
 
+        // sherpa endpoint rules, in seconds. rule2 is the one players feel: it is the
+        // pause after you stop speaking that ends the command, so too low forces you to
+        // rattle the phrase off without hesitating. Applied on the next recognizer
+        // restart (InitEngine reads them), so flip "Restart recognizer" in the MCM or
+        // relaunch. Clamped to sane ranges — a rule2 of 0 would end every phrase
+        // instantly and nothing would ever be recognized.
+        {
+            const float r1 = std::clamp(std::strtof(
+                ReadCfg("fSherpaEndpointRule1", "SherpaEndpointRule1", "0.7").c_str(), nullptr), 0.2f, 2.0f);
+            const float r2 = std::clamp(std::strtof(
+                ReadCfg("fSherpaEndpointRule2", "SherpaEndpointRule2", "0.45").c_str(), nullptr), 0.15f, 1.5f);
+            const float r3 = std::clamp(std::strtof(
+                ReadCfg("fSherpaEndpointRule3", "SherpaEndpointRule3", "20.0").c_str(), nullptr), 10.0f, 60.0f);
+            SherpaRecognizer::Get().SetEndpointRules(r1, r2, r3);
+        }
+
         // Scale handling: by default include ALL known spells (the hard cap below is
         // the crash failsafe). When this toggle is ON and the list is huge, scope the
         // grammar to favorited + equipped magic (+ all powers/shouts) — see RefreshGrammar.

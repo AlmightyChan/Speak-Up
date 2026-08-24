@@ -436,14 +436,19 @@ namespace VSC
         _cfg.model_config.num_threads            = 1;
         _cfg.decoding_method                     = "greedy_search";
         _cfg.enable_endpoint                     = 1;
-        // Trailing-silence thresholds tuned for snappy command casting (lower = less
-        // delay between finishing the phrase and the cast). rule2 fires after speech +
-        // a short pause; keep it low for responsiveness without cutting continuous
-        // multi-word phrases. (The decode itself is ~50-100 ms; this silence wait was
-        // the bulk of the perceived latency.)
-        _cfg.rule1_min_trailing_silence          = 0.7f;   // hard end after 0.7 s silence
-        _cfg.rule2_min_trailing_silence          = 0.45f;  // end 0.45 s after last word
-        _cfg.rule3_min_utterance_length          = 20.0f;  // 20 s max utterance
+        // Trailing-silence thresholds. Lower = less delay between finishing the phrase
+        // and the cast, but rule2 also decides how long a pause you are allowed mid-
+        // phrase before it is treated as the end of the command. The old hardcoded
+        // 0.45 s forced players to speak fast and without hesitating, so these are now
+        // settings (SherpaEndpointRule1/2/3); the defaults are the previous constants.
+        // (The decode itself is ~50-100 ms; this silence wait is the bulk of the
+        // perceived latency.)
+        _cfg.rule1_min_trailing_silence          = _rule1.load();
+        _cfg.rule2_min_trailing_silence          = _rule2.load();
+        _cfg.rule3_min_utterance_length          = _rule3.load();
+        logger::info("[sherpa] endpoint rules: rule1={:.2f}s rule2={:.2f}s rule3={:.1f}s",
+            _cfg.rule1_min_trailing_silence, _cfg.rule2_min_trailing_silence,
+            _cfg.rule3_min_utterance_length);
 
         logger::info("[sherpa] creating recognizer (enc={} ...)", enc);
         _rec = SafeCreateRecognizer(_sherpa.CreateOnlineRecognizer, &_cfg);
