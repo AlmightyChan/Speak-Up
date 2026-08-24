@@ -1,5 +1,6 @@
 #include "PCH.h"
 #include "Equipper.h"
+#include "DefaultObjects.h"
 
 #include <atomic>
 #include <chrono>
@@ -33,8 +34,7 @@ namespace VSC
     {
         RE::BGSEquipSlot* EquipSlot(RE::DEFAULT_OBJECT a_slot)
         {
-            auto* dom = RE::BGSDefaultObjectManager::GetSingleton();
-            return dom ? dom->GetObject<RE::BGSEquipSlot>(a_slot) : nullptr;
+            return DefaultObjectAs<RE::BGSEquipSlot>(a_slot);
         }
 
         // ---- Equip --------------------------------------------------------
@@ -134,10 +134,9 @@ namespace VSC
         // spell but couldn't cast it. All best-effort + null-guarded (never crashes).
         void PlayMagicFailSound(RE::PlayerCharacter* a_player)
         {
-            auto* dom = RE::BGSDefaultObjectManager::GetSingleton();
-            auto* am  = RE::BSAudioManager::GetSingleton();
-            if (!dom || !am) return;
-            auto* snd = dom->GetObject<RE::BGSSoundDescriptorForm>(RE::DEFAULT_OBJECT::kMagicFailSound);
+            auto* am = RE::BSAudioManager::GetSingleton();
+            if (!am) return;
+            auto* snd = DefaultObjectAs<RE::BGSSoundDescriptorForm>(RE::DEFAULT_OBJECT::kMagicFailSound);
             if (!snd) return;
             RE::BSSoundHandle handle{};
             if (am->BuildSoundDataFromDescriptor(handle, snd)) {  // BGSSoundDescriptorForm is-a BSISoundDescriptor
