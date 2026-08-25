@@ -1,5 +1,6 @@
 #include "PCH.h"
 #include "GlobalCommands.h"
+#include "DefaultObjects.h"
 
 #include <cmath>
 
@@ -57,8 +58,7 @@ namespace VSC
     {
         RE::BGSEquipSlot* HandSlot(RE::DEFAULT_OBJECT a_slot)
         {
-            auto* dom = RE::BGSDefaultObjectManager::GetSingleton();
-            return dom ? dom->GetObject<RE::BGSEquipSlot>(a_slot) : nullptr;
+            return DefaultObjectAs<RE::BGSEquipSlot>(a_slot);
         }
 
         void ShowMenu(std::string_view a_menu)
@@ -141,8 +141,7 @@ namespace VSC
                 auto* obj = p->GetEquippedObject(false);  // voice powers report here in some cases
                 if (eqm && obj) {
                     if (auto* spell = obj->As<RE::SpellItem>(); spell && spell->GetSpellType() != RE::MagicSystem::SpellType::kSpell) {
-                        auto* dom = RE::BGSDefaultObjectManager::GetSingleton();
-                        auto* voice = dom ? dom->GetObject<RE::BGSEquipSlot>(RE::DEFAULT_OBJECT::kVoiceEquip) : nullptr;
+                        auto* voice = DefaultObjectAs<RE::BGSEquipSlot>(RE::DEFAULT_OBJECT::kVoiceEquip);
                         eqm->UnequipObject(p, spell, nullptr, 1, voice);
                     }
                 }

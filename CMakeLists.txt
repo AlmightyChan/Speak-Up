@@ -61,6 +61,7 @@ set(SOURCES
 set(HEADERS
     src/PCH.h
     src/Types.h
+    src/DefaultObjects.h
     src/SpellRoster.h
     src/Equipper.h
     src/TestHarness.h

@@ -107,6 +107,28 @@ extern "C" __declspec(dllexport) constinit SKSE::PluginVersionData SKSEPlugin_Ve
     return v;
 }();
 
+// ----------------------------------------------------------------------------
+// Legacy query export — REQUIRED FOR SKYRIM VR.
+//
+// SKSE VR is frozen at 2.0.12, which predates PluginVersionData: it resolves
+// SKSEPlugin_Query only, and rejects any DLL without it as "does not appear to
+// be an SKSE plugin". SE/AE SKSE keeps using SKSEPlugin_Version above, so
+// exporting both is what makes one binary load on all three runtimes — the
+// same thing every CommonLibSSE-NG plugin that works in VR does.
+//
+// Kept deliberately minimal: the log sink is not created until SKSEPlugin_Load,
+// so nothing here may log.
+// ----------------------------------------------------------------------------
+extern "C" __declspec(dllexport) bool SKSEAPI SKSEPlugin_Query(const SKSE::QueryInterface* a_skse,
+                                                               SKSE::PluginInfo*           a_info)
+{
+    a_info->infoVersion = SKSE::PluginInfo::kVersion;
+    a_info->name        = PLUGIN_NAME;
+    a_info->version     = PLUGIN_VERSION_MAJOR;
+
+    return !a_skse->IsEditor();
+}
+
 extern "C" __declspec(dllexport) bool SKSEAPI SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
 {
     SKSE::Init(a_skse);
